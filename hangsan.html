@@ -1,0 +1,712 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄山风景区 - 天下第一奇山</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        :root {
+            --primary-color: #2A6E3F;
+            --secondary-color: #F5F5DC;
+            --accent-color: #D4A017;
+            --text-color: #333333;
+            --light-text: #FFFFFF;
+            --bg-light: #F8F9FA;
+            --bg-dark: #1E3A28;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-light);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 640px;
+            height: 100vh;
+            max-height: 1040px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--bg-light);
+        }
+        
+        .page {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.5s ease-in-out;
+            overflow-y: auto;
+            padding-bottom: 60px;
+        }
+        
+        .page-1 { transform: translateX(0); }
+        .page-2 { transform: translateX(100%); }
+        .page-3 { transform: translateX(200%); }
+        .page-4 { transform: translateX(300%); }
+        .page-5 { transform: translateX(400%); }
+        .page-6 { transform: translateX(500%); }
+        
+        .page.active {
+            transform: translateX(0);
+            z-index: 10;
+        }
+        
+        .page.prev {
+            transform: translateX(-100%);
+            z-index: 5;
+        }
+        
+        .nav-dots {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-dot.active {
+            background-color: var(--accent-color);
+            transform: scale(1.2);
+        }
+        
+        .fullscreen-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.7));
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 40px 20px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--light-text);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--light-text);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        
+        .content-section {
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        .info-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .grid-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .feature-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .feature-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .feature-content {
+            padding: 15px;
+        }
+        
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+        
+        .transport-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .transport-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+        }
+        
+        .transport-content {
+            flex: 1;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            background-color: var(--bg-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .footer {
+            background-color: var(--bg-dark);
+            color: var(--light-text);
+            padding: 20px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .source-info {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
+        }
+        
+        /* 响应式调整 */
+        @media (max-height: 800px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .feature-image {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面1：首页/封面 -->
+        <div class="page page-1 active">
+            <img src="https://p11-doubao-search-sign.byteimg.com/labis/98692eac74dd40e7aca9f047a58c0afa~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=DuryPuYbq4P1F61nvdxds2iKC6A%3D" alt="黄山云海日出" class="fullscreen-image">
+            <div class="overlay">
+                <h1 class="title">黄山风景区</h1>
+                <p class="subtitle">天下第一奇山 · 世界文化与自然双重遗产</p>
+                <div class="source-info">图片来源百度图库</div>
+            </div>
+        </div>
+        
+        <!-- 页面2：景点概述 -->
+        <div class="page page-2">
+            <div class="content-section">
+                <h2 class="section-title">黄山概述</h2>
+                
+                <div class="info-card">
+                    <h3 class="card-title">地理位置</h3>
+                    <p>黄山位于安徽省南部黄山市境内，山境南北长约40公里，东西宽约30公里，总面积约1200平方公里。其中心位置的地理坐标为北纬30°11′，东经118°10′，与百慕大三角和埃及金字塔同处在神秘的北纬30°线上。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">历史文化</h3>
+                    <p>黄山古称黟山，因峰岩色泽青黑，遥望犹如苍黛而名。唐代《周书异记·神仙传》记载，轩辕黄帝曾在此炼丹，后唐玄宗信奉道教，特于"唐天宝六年（747年）六月十七日敕改为黄山"。</p>
+                    <p class="mt-2">明代大旅行家徐霞客曾两次登临黄山，赞叹："薄海内外无如徽之黄山，登黄山天下无山，观止矣！"后人据此概括为"五岳归来不看山，黄山归来不看岳"。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">荣誉称号</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>世界文化与自然双重遗产</li>
+                        <li>世界地质公园</li>
+                        <li>世界生物圈保护区</li>
+                        <li>国家级风景名胜区</li>
+                        <li>国家5A级旅游景区</li>
+                        <li>中国十大风景名胜（山岳唯一）</li>
+                    </ul>
+                </div>
+                
+                <div class="image-grid">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1339739362123186182~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=4Psej9q7pfgNHuLyfhkQEOgCE1U%3D" alt="黄山风光" class="grid-image">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/mosaic-legacy/2ecf0001cc5d140ed1f2~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=yM5yMIhyW5B2NruR2u4d%2Fl8JRuo%3D" alt="黄山云海" class="grid-image">
+                </div>
+                <div class="source-info">图片来源：百度图库</div>
+            </div>
+        </div>
+        
+        <!-- 页面3：景点特色 - 五绝 -->
+        <div class="page page-3">
+            <div class="content-section">
+                <h2 class="section-title">黄山五绝</h2>
+                <p class="mb-4">黄山素以奇松、怪石、云海、温泉、冬雪"五绝"著称于世，雄奇幻险，变化无穷，移步换景，触目成画。</p>
+                
+                <div class="feature-card">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/55cc0e379ae70285a8239cf6a28d69d5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=yxVav6WwRTT14tvY9%2B0Zw81LFMo%3D" alt="黄山奇松" class="feature-image">
+                    <div class="feature-content">
+                        <h3 class="feature-title">奇松</h3>
+                        <p>黄山奇松，遍布峰壑，千姿百态。黄山自古就有"无处不石，无石不松，无松不奇"之说。它们以石为母，以云为乳，或盘根于危崖之上，或挺立于绝壁之中。</p>
+                        <p class="mt-1">著名的有迎客松、望客松、黑虎松、探海松、卧龙松、连理松等。特别是迎客松，已成为中华民族热情友好的象征。</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/bcdcbfb91c6a4e02b0db3122349c29fd~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=WVCBR0Hp60bU8Hbl9q36ighZbOM%3D" alt="黄山怪石" class="feature-image">
+                    <div class="feature-content">
+                        <h3 class="feature-title">怪石</h3>
+                        <p>黄山怪石，以多著称，以奇取胜。有名可数的达150多处，其形态千奇百怪，令人叫绝。大者如石林耸峙，石笋罗列；小者似天然盆景，玲珑剔透。</p>
+                        <p class="mt-1">有的酷似珍禽异兽，如"金鸡叫天门"、"松鼠跳天都"；有的宛若各式人物，如"仙人下棋"、"童子拜观音"；有的以历史故事而名，如"介子背母"、"苏武牧羊"。</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/0f365d2739be22fb2dc637e5924345d8~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=P0rGzk2Rdhd%2Bf7JV1997D5DhDBw%3D" alt="黄山云海" class="feature-image">
+                    <div class="feature-content">
+                        <h3 class="feature-title">云海</h3>
+                        <p>黄山云海，千变万化，蔚为大观。"黄山自古云成海"。雨后初晴，低温高压，谷底水汽凝成云雾，弥漫山谷，形成云海。峰尖浮海，犹如孤岛，时隐时现，瞬息万变，气象万千。</p>
+                        <p class="mt-1">飞云铺海时，谷风引动松涛，更如海潮呼啸，澎湃之声，不绝于耳。尤其是日出或日落时出现的霞海，涌金流银，光华绚丽，更使观者惊叹不已。</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/5151235d8258b4a7249434ed7a848ab8~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=Ub1JVU2FCCQLBE77EvYTEUTw4C0%3D" alt="黄山日出" class="feature-image">
+                    <div class="feature-content">
+                        <h3 class="feature-title">温泉</h3>
+                        <p>黄山温泉，品位很高，颇具疗效。古称汤泉，源于紫石峰下。相传轩辕皇帝曾在此沐浴，返老还童、羽化成仙，故又被誉之为"灵泉"。</p>
+                        <p class="mt-1">泉水异常清澈，无色无嗅，其味甘美，可饮可浴。常年水温42℃左右，是富含重碳酸盐的淡温泉，对皮肤、关节和神经方面的疾病，有较高的医疗价值。</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/57d01391b49b4d469e1f281b699bc596~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=G8EMzgnRo2gMbpAigj8p1GzB1V8%3D" alt="黄山冬雪" class="feature-image">
+                    <div class="feature-content">
+                        <h3 class="feature-title">冬雪</h3>
+                        <p>黄山冬雪，极有特色，摄人心魄。黄山四季皆胜景，冬雪堪称最销魂。每到严冬，皑皑白雪，遍铺峰峦。"一夜寒风起，万树银花开"，到处是银装素裹，玉砌冰雕。</p>
+                        <p class="mt-1">明人潘旦游后曾赞叹："玉柱撑天，琼花满树，恍入冰壶，不知人世复在何处。"今人冬游后也发出感慨："处处路通琉璃界，时时身在水晶宫。"</p>
+                    </div>
+                </div>
+                
+                <div class="source-info">图片来源：豆包图片搜索</div>
+            </div>
+        </div>
+        
+        <!-- 页面4：主要景点 -->
+        <div class="page page-4">
+            <div class="content-section">
+                <h2 class="section-title">主要景点</h2>
+                
+                <div class="info-card">
+                    <h3 class="card-title">莲花峰</h3>
+                    <p>莲花峰为黄山第一高峰，海拔1864米。因其主峰突兀，小峰簇拥，俨若新莲初开，仰天怒放，故名"莲花峰"。登上莲花峰，可东望天目山，西望庐山，北望九华山和长江。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">光明顶</h3>
+                    <p>光明顶为黄山第二高峰，海拔1860米。顶部平坦而高旷，可观东海奇景、西海群峰，炼丹、天都、莲花、玉屏、鳌鱼诸峰尽收眼底。明代普门和尚曾在顶上创建大悲院，现在其遗址上建有黄山气象站。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">天都峰</h3>
+                    <p>天都峰为黄山第三高峰，海拔1810米。古称"群仙所都"，意为天上都会，故取名"天都峰"。天都峰是黄山最险峻的山峰，健骨竦桀，卓立地表，险峭雄奇，气势博大，在黄山群峰中，最为雄伟壮丽。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">玉屏楼</h3>
+                    <p>玉屏楼位于天都、莲花两峰之间，海拔1680米。明万历年间，普门和尚在此建文殊院，后毁于火。1955年在此重建宾馆，名"玉屏楼"。楼前有"蓬莱三岛"，楼后是"玉屏卧佛"，左有"狮石"，右有"象石"，风景如画。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">温泉景区</h3>
+                    <p>温泉景区古称桃源仙境，位于黄山风景区南大门桃花溪畔，紫石峰南麓，汤泉溪北岸，海拔650米。景区以朱砂泉为中心位置而向四周辐射，桃花溪和逍遥溪贯穿其中，是通往南大门及山中各景区的交通枢纽。</p>
+                    <p class="mt-1">主要景点有揽胜桥、翼然亭、温泉、观瀑亭、白龙潭、鸣弦泉、三叠泉、慈光阁、人字瀑、百丈泉等。</p>
+                </div>
+                
+                <div class="image-grid">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1339744885523873816~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=ttmm2KlxWgPm3YBo6jnPYPw3LMQ%3D" alt="黄山奇峰" class="grid-image">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1339745040058810395~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=Grb7ABUwWkovMXturW4h3%2Fut9SQ%3D" alt="黄山风光" class="grid-image">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/55deb03eaa3d63c35abb23e68f856923~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=NAeM0gNj1inIo98rka4ipgNtAy8%3D" alt="黄山奇松" class="grid-image">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/d50891858cfa6b72feadf2daa1cf866b~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1782280480&amp;x-signature=lcOSaekwnV0l6i0ydLwT%2FaMHGHk%3D" alt="黄山怪石" class="grid-image">
+                </div>
+                <div class="source-info">图片来源：百度图库</div>
+            </div>
+        </div>
+        
+        <!-- 页面5：交通指南 -->
+        <div class="page page-5">
+            <div class="content-section">
+                <h2 class="section-title">交通指南</h2>
+                
+                <div class="info-card">
+                    <h3 class="card-title">外部交通</h3>
+                    
+                    <div class="transport-item">
+                        <div class="transport-icon">
+                            <i class="fa fa-plane"></i>
+                        </div>
+                        <div class="transport-content">
+                            <h4 class="font-semibold">航空</h4>
+                            <p>黄山屯溪国际机场位于黄山市屯溪区，距黄山风景区约70公里。可乘坐机场大巴或出租车前往黄山风景区。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="transport-item">
+                        <div class="transport-icon">
+                            <i class="fa fa-train"></i>
+                        </div>
+                        <div class="transport-content">
+                            <h4 class="font-semibold">铁路</h4>
+                            <p>黄山北站位于黄山市屯溪区，是合福高铁、杭黄高铁的交汇点。从黄山北站有直达黄山风景区的旅游专线车，车程约1小时。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="transport-item">
+                        <div class="transport-icon">
+                            <i class="fa fa-bus"></i>
+                        </div>
+                        <div class="transport-content">
+                            <h4 class="font-semibold">公路</h4>
+                            <p>黄山市汽车客运总站位于屯溪区，有发往全国各地的长途客车。从客运总站有直达黄山风景区的班车，车程约1.5小时。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">景区内交通</h3>
+                    
+                    <div class="transport-item">
+                        <div class="transport-icon">
+                            <i class="fa fa-exchange"></i>
+                        </div>
+                        <div class="transport-content">
+                            <h4 class="font-semibold">景区换乘</h4>
+                            <p>黄山风景区实行统一换乘制度，游客需在黄山风景区南大门或北大门换乘中心乘坐景区专用交通车前往各景点。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="transport-item">
+                        <div class="transport-icon">
+                            <i class="fa fa-cable-car"></i>
+                        </div>
+                        <div class="transport-content">
+                            <h4 class="font-semibold">索道</h4>
+                            <p>黄山风景区有三条索道：云谷索道（后山）、玉屏索道（前山）和太平索道（北门）。索道是游览黄山的重要交通工具，可以节省体力，提高游览效率。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="transport-item">
+                        <div class="transport-icon">
+                            <i class="fa fa-hiking"></i>
+                        </div>
+                        <div class="transport-content">
+                            <h4 class="font-semibold">徒步</h4>
+                            <p>黄山风景区有多条徒步登山线路，包括前山（慈光阁-玉屏楼）、后山（云谷寺-白鹅岭）和北山（松谷庵-清凉台）等。徒步登山可以更好地欣赏沿途风景，但需要一定的体力和时间。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">交通建议</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>建议选择高铁或飞机抵达黄山，然后转乘景区专线车前往风景区。</li>
+                        <li>景区内交通建议选择索道上下山，节省体力，有更多精力欣赏美景。</li>
+                        <li>黄山风景区门票需要提前预约，建议提前2-5天在官方渠道预约购票。</li>
+                        <li>可使用"智游黄山"小程序，实时查看景区路线导航，助您旅途轻松愉快。</li>
+                    </ul>
+                </div>
+                
+                <div class="source-info">信息来源：黄山风景区管理委员会官网</div>
+            </div>
+        </div>
+        
+        <!-- 页面6：旅游建议 -->
+        <div class="page page-6">
+            <div class="content-section">
+                <h2 class="section-title">旅游建议</h2>
+                
+                <div class="info-card">
+                    <h3 class="card-title">最佳旅游时间</h3>
+                    <p>黄山四季皆胜景，但各有特色：</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-2">
+                        <li><span class="font-semibold">春季（3-5月）：</span>春暖花开，万物复苏，云海频繁，是观赏云海的最佳季节。</li>
+                        <li><span class="font-semibold">夏季（6-8月）：</span>山高气爽，云海壮观，是避暑胜地。</li>
+                        <li><span class="font-semibold">秋季（9-11月）：</span>层林尽染，秋色宜人，是观赏黄山秋色的最佳季节。</li>
+                        <li><span class="font-semibold">冬季（12-2月）：</span>银装素裹，冰雕玉砌，是观赏黄山冬雪的最佳季节。</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">穿衣建议</h3>
+                    <p>黄山海拔较高，山上山下温差较大，建议采用"三明治穿衣法"：</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-2">
+                        <li><span class="font-semibold">内层：</span>速干打底衣，排汗快，干爽舒适，避免棉质材质。</li>
+                        <li><span class="font-semibold">中层：</span>抓绒内胆或羽绒衣，保暖效果好，爬山时视情况调整穿脱。</li>
+                        <li><span class="font-semibold">外层：</span>防风防水透气冲锋衣，有效抵挡风雪和湿气。</li>
+                        <li><span class="font-semibold">下装：</span>速干加绒打底裤和防风防水冲锋裤。</li>
+                        <li><span class="font-semibold">鞋袜：</span>徒步登山鞋或纹路深的运动鞋，羊绒袜（高度高于鞋子）。</li>
+                        <li><span class="font-semibold">配饰：</span>毛线帽/遮阳帽、保暖手套、围巾/口罩、护膝、墨镜、保温杯、登山手杖。</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">饮食建议</h3>
+                    <p>黄山特色美食有：</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-2">
+                        <li>臭鳜鱼：徽州传统名菜，闻起来臭，吃起来香。</li>
+                        <li>刀板香：徽州传统腌制食品，咸香可口。</li>
+                        <li>石耳炖土鸡：石耳是黄山特产，与土鸡同炖，鲜美无比。</li>
+                        <li>黄山烧饼：徽州传统小吃，外皮酥脆，内馅丰富。</li>
+                    </ul>
+                    <p class="mt-2">山上有"猴轻松"黄山旅型家补给站（分布在玉屏楼宾馆、白云美食广场、排云型旅、西海广场、狮林大酒店补给站），提供中式套餐、西式套餐、小吃、水果等，价格在10-55元不等。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">住宿建议</h3>
+                    <p>黄山山上有多家宾馆，如白云宾馆、玉屏楼宾馆、排云楼宾馆、西海饭店等，建议提前预订。山下有各种档次的酒店和民宿，价格相对便宜。</p>
+                    <p class="mt-2">如果想看日出日落，建议在山上住宿一晚。山上宾馆数量有限，旺季时需要提前1-2个月预订。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">安全提示</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>走路不观景，观景不走路。</li>
+                        <li>未开发开放区域别涉足，肆意攀爬翻越栏杆不可取。</li>
+                        <li>景区拍照时，先站稳脚跟，不要乱移步，更别往后退。</li>
+                        <li>猴子有野性，切勿乱挑逗，以免抓伤人。</li>
+                        <li>景区内提供40℃左右的温开水供游客取用，请勿直接饮用山泉水。</li>
+                        <li>遇到问题可拨打0559-2590999黄山官方旅游咨询电话。</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title">文明旅游</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>不能乱刻划，不能折树枝，不乱丢垃圾，杜绝餐饮浪费。</li>
+                        <li>景区内设有吸烟区，请在规定区域吸烟。</li>
+                        <li>为保护您和松树的安全，请勿使用登山杖敲打枝头积雪冰晶。</li>
+                        <li>尊重当地风俗习惯和宗教信仰。</li>
+                    </ul>
+                </div>
+                
+                <a href="#" class="btn" onclick="showToast()">开启黄山之旅</a>
+                
+                <div class="footer">
+                    <p>© 2025 黄山风景区旅游指南</p>
+                    <p class="text-sm mt-1">本指南仅供参考，出行前请关注景区最新公告</p>
+                </div>
+                
+                <div class="source-info">信息来源：黄山风景区管理委员会官网、澎湃新闻</div>
+            </div>
+        </div>
+        
+        <!-- 导航点 -->
+        <div class="nav-dots">
+            <div class="nav-dot active" data-page="1"></div>
+            <div class="nav-dot" data-page="2"></div>
+            <div class="nav-dot" data-page="3"></div>
+            <div class="nav-dot" data-page="4"></div>
+            <div class="nav-dot" data-page="5"></div>
+            <div class="nav-dot" data-page="6"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 页面切换功能
+        const pages = document.querySelectorAll('.page');
+        const navDots = document.querySelectorAll('.nav-dot');
+        let currentPage = 1;
+        
+        function goToPage(pageNum) {
+            if (pageNum < 1 || pageNum > pages.length) return;
+            
+            pages.forEach((page, index) => {
+                page.classList.remove('active', 'prev');
+                if (index + 1 === pageNum) {
+                    page.classList.add('active');
+                } else if (index + 1 < pageNum) {
+                    page.classList.add('prev');
+                }
+            });
+            
+            navDots.forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === pageNum);
+            });
+            
+            currentPage = pageNum;
+        }
+        
+        // 点击导航点切换页面
+        navDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const pageNum = parseInt(dot.dataset.page);
+                goToPage(pageNum);
+            });
+        });
+        
+        // 左右滑动切换页面
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+        
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            if (touchEndX < touchStartX - swipeThreshold) {
+                // 向左滑动
+                goToPage(currentPage + 1);
+            } else if (touchEndX > touchStartX + swipeThreshold) {
+                // 向右滑动
+                goToPage(currentPage - 1);
+            }
+        }
+        
+        // 键盘导航
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') {
+                goToPage(currentPage - 1);
+            } else if (e.key === 'ArrowRight') {
+                goToPage(currentPage + 1);
+            }
+        });
+        
+        // Toast提示
+        function showToast() {
+            const toast = document.createElement('div');
+            toast.textContent = '祝您旅途愉快！';
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background-color: rgba(0, 0, 0, 0.7);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 20px;
+                z-index: 1000;
+                font-size: 16px;
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 500);
+            }, 2000);
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('load', () => {
+            // 预加载图片
+            const images = [
+                'https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1339739362123186182~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=4Psej9q7pfgNHuLyfhkQEOgCE1U%3D',
+                'https://p11-doubao-search-sign.byteimg.com/mosaic-legacy/2ecf0001cc5d140ed1f2~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=yM5yMIhyW5B2NruR2u4d%2Fl8JRuo%3D',
+                'https://p3-doubao-search-sign.byteimg.com/labis/55cc0e379ae70285a8239cf6a28d69d5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=yxVav6WwRTT14tvY9%2B0Zw81LFMo%3D',
+                'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/bcdcbfb91c6a4e02b0db3122349c29fd~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=WVCBR0Hp60bU8Hbl9q36ighZbOM%3D',
+                'https://p11-doubao-search-sign.byteimg.com/labis/0f365d2739be22fb2dc637e5924345d8~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=P0rGzk2Rdhd%2Bf7JV1997D5DhDBw%3D',
+                'https://p11-doubao-search-sign.byteimg.com/labis/5151235d8258b4a7249434ed7a848ab8~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=Ub1JVU2FCCQLBE77EvYTEUTw4C0%3D',
+                'https://p26-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/57d01391b49b4d469e1f281b699bc596~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=G8EMzgnRo2gMbpAigj8p1GzB1V8%3D',
+                'https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1339744885523873816~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=ttmm2KlxWgPm3YBo6jnPYPw3LMQ%3D',
+                'https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1339745040058810395~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=Grb7ABUwWkovMXturW4h3%2Fut9SQ%3D',
+                'https://p3-doubao-search-sign.byteimg.com/labis/55deb03eaa3d63c35abb23e68f856923~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=NAeM0gNj1inIo98rka4ipgNtAy8%3D',
+                'https://p26-doubao-search-sign.byteimg.com/labis/d50891858cfa6b72feadf2daa1cf866b~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1782280480&x-signature=lcOSaekwnV0l6i0ydLwT%2FaMHGHk%3D'
+            ];
+            
+            images.forEach(src => {
+                const img = new Image();
+                img.src = src;
+            });
+        });
+    </script>
+
+</body></html>
